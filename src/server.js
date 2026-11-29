@@ -55,7 +55,10 @@ const initializeSocket =
 const voiceRoutes =
     require('./routes/voice.routes');;
 
+    const wellnessRoutes = require('./routes/wellness.routes');
+    const careerRoutes = require('./routes/career.routes');
 
+    const musicRoutes = require('./routes/music.routes');
 
 const app = express();
 app.use(cors({
@@ -115,6 +118,12 @@ app.use(
     '/api/voice',
     voiceRoutes
 );
+
+app.use('/api/wellness', wellnessRoutes);
+
+app.use('/api/career', careerRoutes);
+
+app.use('/api/music', musicRoutes);
 
 const PORT = process.env.PORT || 3000;
 

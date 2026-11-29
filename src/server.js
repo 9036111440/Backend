@@ -37,7 +37,8 @@ const cookieParser = require('cookie-parser');
 
 const {
     generateAccessToken,
-    generateRefreshToken
+    generateRefreshToken,
+    verifyRefreshToken
 } = require('./utils/token.util');
 
 const chatRoutes =
@@ -59,6 +60,7 @@ const voiceRoutes =
     const careerRoutes = require('./routes/career.routes');
 
     const musicRoutes = require('./routes/music.routes');
+    const languageRoutes = require('./routes/language.routes');
 
 const app = express();
 app.use(cors({
@@ -124,6 +126,7 @@ app.use('/api/wellness', wellnessRoutes);
 app.use('/api/career', careerRoutes);
 
 app.use('/api/music', musicRoutes);
+app.use('/api/language', languageRoutes);
 
 const PORT = process.env.PORT || 3000;
 
@@ -311,6 +314,76 @@ app.post('/api/auth/register', async (req, res) => {
 
         res.status(500).json({
             message: 'Something went wrong'
+        });
+
+    }
+
+});
+
+
+// =====================================================
+// REFRESH ACCESS TOKEN
+// =====================================================
+
+app.post('/api/auth/refresh-token', async (req, res) => {
+
+    try {
+
+        // Refresh token comes from the HttpOnly cookie.
+        const refreshToken = req.cookies?.refreshToken;
+
+        if (!refreshToken) {
+            return res.status(401).json({
+                code: 'REFRESH_TOKEN_MISSING',
+                message: 'Refresh token not found. Please login again.'
+            });
+        }
+
+        // Verify the refresh token.
+        const decoded = verifyRefreshToken(refreshToken);
+
+        // Find the user associated with the token.
+        const user = await User.findById(decoded.userId);
+
+        if (!user) {
+
+            res.clearCookie('refreshToken', {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === 'production',
+                sameSite: process.env.NODE_ENV === 'production'
+                    ? 'none'
+                    : 'lax'
+            });
+
+            return res.status(401).json({
+                code: 'REFRESH_TOKEN_INVALID',
+                message: 'User account not found.'
+            });
+        }
+
+        // Generate a new access token.
+        const accessToken = generateAccessToken(user);
+
+        return res.status(200).json({
+            message: 'Access token refreshed successfully',
+            accessToken
+        });
+
+    } catch (error) {
+
+        console.error('Refresh token error:', error.message);
+
+        res.clearCookie('refreshToken', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: process.env.NODE_ENV === 'production'
+                ? 'none'
+                : 'lax'
+        });
+
+        return res.status(401).json({
+            code: 'REFRESH_TOKEN_INVALID',
+            message: 'Refresh token expired or invalid. Please login again.'
         });
 
     }

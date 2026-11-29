@@ -14,24 +14,42 @@ const generateAccessToken = (user) => {
     );
 };
 
+const REFRESH_TOKEN_SECRET = process.env.JWT_REFRESH_SECRET;
 
-const generateRefreshToken = (user) => {
+function generateRefreshToken(user) {
+    if (!REFRESH_TOKEN_SECRET) {
+        throw new Error('JWT_REFRESH_SECRET is not configured');
+    }
 
     return jwt.sign(
         {
             userId: user._id.toString(),
-            email: user.email
+            tokenType: 'refresh'
         },
-        process.env.JWT_REFRESH_SECRET,
+        REFRESH_TOKEN_SECRET,
         {
-            expiresIn:
-                process.env.REFRESH_TOKEN_EXPIRES_IN || '7d'
+            expiresIn: '7d'
         }
     );
-};
+}
+
+function verifyRefreshToken(token) {
+    const decoded = jwt.verify(
+        token,
+        REFRESH_TOKEN_SECRET
+    );
+
+    if (decoded.tokenType !== 'refresh') {
+        throw new Error('Invalid refresh token type');
+    }
+
+    return decoded;
+}
+
 
 
 module.exports = {
     generateAccessToken,
-    generateRefreshToken
+    generateRefreshToken,
+    verifyRefreshToken
 };

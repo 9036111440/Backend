@@ -61,6 +61,7 @@ const voiceRoutes =
 
     const musicRoutes = require('./routes/music.routes');
     const languageRoutes = require('./routes/language.routes');
+    const imageStudioRoutes = require('./routes/image-studio.routes');
 
 const app = express();
 app.use(cors({
@@ -127,6 +128,7 @@ app.use('/api/career', careerRoutes);
 
 app.use('/api/music', musicRoutes);
 app.use('/api/language', languageRoutes);
+app.use('/api/image-studio', imageStudioRoutes);
 
 const PORT = process.env.PORT || 3000;
 

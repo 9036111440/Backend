@@ -78,11 +78,11 @@ const sendConversationPdfEmail = async (
                         email: to
                     }
                 ],
-                subject: `AI Chat Conversation - ${
+                subject: `Echoverse NovaChat Conversation - ${
                     conversationTitle || 'Conversation'
                 }`,
                 textContent:
-                    'Your AI Chat conversation is attached as a PDF.',
+                    'Your Echoverse NovaChat Conversation is attached as a PDF.',
                 attachment: [
                     {
                         name: fileName,

@@ -68,7 +68,7 @@ const generateConversationPdf = (
                     .fontSize(20)
                     .font('Helvetica-Bold')
                     .text(
-                        'AI Chat Conversation',
+                        'Echoverse NovaChat Conversation',
                         {
                             align: 'center'
                         }
